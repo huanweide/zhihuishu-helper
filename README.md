@@ -209,4 +209,4 @@ node tools/check-docs-consistency.js --tests 762   # 文档数字不漂移
 
 ## 🧰 作者的其他开源工具
 
-📚 [novel-smith](https://github.com/huanweide/novel-smith)（AI 长篇网文工坊）· 🎬 [bili-subtitle-universal](https://github.com/huanweide/bili-subtitle-universal)（B站字幕一键提取）· 📺 [live-subtitle](https://github.com/huanweide/live-subtitle)（实时字幕）· ✂️ [video-brief](https://github.com/huanweide/video-brief)（长视频摘要）· 🩺 [family-showcase](https://github.com/huanweide/family-showcase)（代码健康全家桶）· [全部仓库 →](https://github.com/huanweide?tab=repositories)
+📚 [novel-smith](https://github.com/huanweide/novel-smith)（AI 长篇网文工坊）· 🎬 [bili-subtitle-universal](https://github.com/huanweide/bili-subtitle-universal)（B站字幕一键提取）· 📺 [live-subtitle](https://github.com/huanweide/live-subtitle)（实时字幕）· ✂️ [video-brief](https://github.com/huanweide/video-brief)（长视频摘要）· 🩺 [family-showcase](https://github.com/huanweide/huanweide)（代码健康全家桶）· [全部仓库 →](https://github.com/huanweide?tab=repositories)
