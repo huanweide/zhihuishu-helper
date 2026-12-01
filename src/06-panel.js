@@ -140,20 +140,25 @@
 @media (max-height: 560px) { .wrap { --zhs-body-max: 150px; } }
 @media (max-height: 430px) { .wrap { --zhs-body-max: 110px; } }
 
-.mini { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--zhs-pri-600), var(--zhs-pri-700));
+.mini { width: 44px; height: 44px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--zhs-brand-b), var(--zhs-brand-d));
   color: var(--zhs-n-0); display: flex; align-items: center; justify-content: center; cursor: pointer;
-  border: none; font-size: 15px; font-weight: 600; box-shadow: 0 3px 12px rgba(24,95,165,.35);
+  border: none; font-size: 17px; font-weight: 600; box-shadow: 0 3px 12px rgba(255,82,119,.38);
   transition: transform .12s, box-shadow .12s; }
-.mini:hover { transform: scale(1.08); box-shadow: 0 4px 16px rgba(24,95,165,.5); }
+.mini:hover { transform: scale(1.08); box-shadow: 0 4px 18px rgba(255,82,119,.55); }
 .mini:active { transform: scale(.95); }
 
 .panel { width: 330px; background: var(--zhs-n-0); border: 1px solid var(--zhs-line); border-radius: var(--zhs-r-lg);
   overflow: hidden; box-shadow: var(--zhs-sh-lg); display: none; }
 .panel.show { display: block; }
 
-.head { padding: var(--zhs-s3) var(--zhs-s3); background: linear-gradient(135deg, var(--zhs-pri-600), var(--zhs-pri-700));
+/* 头部：深色底 + 品牌渐变线（我们自己的一套，不用平台蓝） */
+.head { position: relative; padding: var(--zhs-s3) var(--zhs-s3);
+  background: linear-gradient(135deg, #2C2C2A, #444441);
   display: flex; align-items: center; justify-content: space-between; gap: var(--zhs-s2); }
-.head b { font-size: 14px; font-weight: 600; color: var(--zhs-n-0); letter-spacing: .3px;
+.head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, var(--zhs-brand-a), var(--zhs-brand-b) 45%, var(--zhs-brand-d)); }
+.head b { font-size: 14px; font-weight: 600; color: var(--zhs-n-0); letter-spacing: .4px;
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .head .btns { flex-shrink: 0; }
 .head .btns button { background: rgba(255,255,255,.15); border: none; cursor: pointer; color: var(--zhs-n-0);
@@ -163,8 +168,8 @@
 .tabs { display: flex; border-bottom: 1px solid var(--zhs-line); background: var(--zhs-n-0); }
 .tabs button { flex: 1; padding: var(--zhs-s2) 0; border: none; background: none; cursor: pointer;
   font-size: 13px; color: var(--zhs-n-700); border-bottom: 2px solid transparent; transition: color .12s; }
-.tabs button:hover { color: var(--zhs-pri-400); }
-.tabs button.on { color: var(--zhs-pri-400); border-bottom-color: var(--zhs-pri-400); font-weight: 600; }
+.tabs button:hover { color: var(--zhs-brand-b); }
+.tabs button.on { color: var(--zhs-brand-d); border-bottom-color: var(--zhs-brand-b); font-weight: 600; }
 
 .body { padding: var(--zhs-s3); max-height: var(--zhs-body-max); overflow-y: auto;
   color: var(--zhs-n-900); }   /* 显式给文字色：.wrap 上只有 font-size，颜色靠继承，
@@ -360,8 +365,8 @@
 .head .ver { font-size: 10px; font-weight: 600; color: rgba(255,255,255,.85); background: rgba(255,255,255,.16);
   padding: 2px 7px; border-radius: 999px; flex: 0 0 auto; letter-spacing: .3px; }
 
-/* 进度条：渐变填充 + 平滑过渡（进度跳动不再生硬） */
-.cprog-bar > i { background: linear-gradient(90deg, var(--zhs-pri-500), var(--zhs-pri-400));
+/* 进度条：品牌渐变填充 + 平滑过渡（进度跳动不再生硬） */
+.cprog-bar > i { background: linear-gradient(90deg, var(--zhs-brand-b), var(--zhs-brand-c));
   transition: width .6s cubic-bezier(.4,0,.2,1); }
 
 /* 开关：滑块平滑滑动 + 开态微光晕（点开关不再是瞬移） */
@@ -762,7 +767,7 @@
 <div class="panel show">
   <div class="head">
     <span class="status-dot" id="zhs-status-dot"></span>
-    <b>Rui · 瑞的网课助手</b>
+    <b>瑞的网课助手</b>
     <span class="ver">v${ZHS.version}</span>
     <div class="btns"><button class="fold" title="收起">—</button></div>
   </div>
