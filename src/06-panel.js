@@ -140,6 +140,9 @@
 @media (max-height: 560px) { .wrap { --zhs-body-max: 150px; } }
 @media (max-height: 430px) { .wrap { --zhs-body-max: 110px; } }
 
+/* 键盘可达性：Tab 到任意按钮时给出清晰的品牌色描边，鼠标点击不出现 */
+.wrap button:focus-visible { outline: 2px solid var(--zhs-brand-b); outline-offset: 2px; }
+
 .mini { width: 44px; height: 44px; border-radius: 50%;
   background: linear-gradient(135deg, var(--zhs-brand-b), var(--zhs-brand-d));
   color: var(--zhs-n-0); display: flex; align-items: center; justify-content: center; cursor: pointer;
@@ -150,7 +153,8 @@
 
 .panel { width: 330px; background: var(--zhs-n-0); border: 1px solid var(--zhs-line); border-radius: var(--zhs-r-lg);
   overflow: hidden; box-shadow: var(--zhs-sh-lg); display: none; }
-.panel.show { display: block; }
+.panel.show { display: block; animation: zhs-pop .2s cubic-bezier(.2,.8,.3,1); }
+@keyframes zhs-pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 
 /* 头部：深色底 + 品牌渐变线（我们自己的一套，不用平台蓝） */
 .head { position: relative; padding: var(--zhs-s3) var(--zhs-s3);
@@ -184,7 +188,7 @@
 .cprog-bar > i { display: block; height: 100%; width: 0;
   background: linear-gradient(90deg, var(--zhs-ok-400), var(--zhs-ok-500)); border-radius: 3px; transition: width .4s; }
 
-.row { display: flex; align-items: center; justify-content: space-between; gap: var(--zhs-s2); padding: var(--zhs-s1) 0; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: var(--zhs-s2); padding: var(--zhs-s1) 0; min-height: 30px; }
 .row label { color: var(--zhs-n-900); min-width: 0; }
 .row .val { color: var(--zhs-n-600); font-size: 11px; flex-shrink: 0; }
 /* 开关/输入框不能被长中文标签挤变形 */
@@ -212,13 +216,15 @@
 .dlg-card.s-dlg-pending .dlg-dot { background: var(--zhs-danger-400); animation: zhs-pulse 1.2s ease-in-out infinite; }
 @keyframes zhs-pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: .5; } }
 
-.sw { width: 36px; height: 19px; border-radius: 10px; background: var(--zhs-n-250); position: relative;
+/* 开关：34×20 胶囊，和学习通 / 雨课堂完全同规格 */
+.sw { width: 34px; height: 20px; border-radius: 999px; background: var(--zhs-n-250); position: relative;
   cursor: pointer; border: none; transition: background .15s; flex: 0 0 auto; }
-.sw.on { background: var(--zhs-ok-400); }
+.sw.on { background: linear-gradient(135deg, var(--zhs-brand-b), var(--zhs-brand-d)); }
 .sw:disabled { opacity: .45; cursor: not-allowed; }
-.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px;
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
   border-radius: 50%; background: var(--zhs-n-0); transition: left .15s; box-shadow: var(--zhs-sh-sm); }
-.sw.on::after { left: 19px; }
+.sw.on::after { left: 16px; }
+.sw:focus-visible { outline: 2px solid var(--zhs-brand-b); outline-offset: 2px; }
 
 .logs { font-family: ui-monospace, Consolas, monospace; font-size: 11px; line-height: 1.6; }
 .logs div { padding: 1px 0; word-break: break-all; color: var(--zhs-n-800); }
@@ -283,13 +289,20 @@
 .mini-btn { font-size: 10px; padding: var(--zhs-s1) var(--zhs-s2); border: 1px solid var(--zhs-line-strong);
   border-radius: var(--zhs-r-sm); background: var(--zhs-n-0); cursor: pointer; color: var(--zhs-n-900);
   transition: background .12s, opacity .12s; }
-.mini-btn:hover:not(:disabled) { background: var(--zhs-n-150); }
+.mini-btn:hover:not(:disabled) { background: var(--zhs-brand-b); border-color: var(--zhs-brand-b); color: var(--zhs-n-0); }
+.mini-btn:active:not(:disabled) { transform: scale(.97); }
 .mini-btn:disabled { opacity: .55; cursor: not-allowed; }
 .mini-btn.ok { background: var(--zhs-ok-bg); border-color: var(--zhs-ok-400); color: var(--zhs-ok-ink2); }
 .mini-btn.bad { background: var(--zhs-danger-bg); border-color: var(--zhs-danger-400); color: var(--zhs-danger-ink); }
 
 .hint { font-size: 10px; color: var(--zhs-n-600); padding: var(--zhs-s1) 0 var(--zhs-s2); line-height: 1.6; min-width: 0; overflow-wrap: anywhere; }
-.sec-title { margin: var(--zhs-s3) 0 var(--zhs-s1); font-size: 12px; font-weight: 600; color: var(--zhs-pri-400); }
+/* 分组标题：居中 + 两侧虚线，和学习通 / 雨课堂同一套分区语言 */
+.sec-title { display: flex; align-items: center; gap: var(--zhs-s2);
+  margin: var(--zhs-s4) 0 var(--zhs-s2); font-size: 11px; font-weight: 600;
+  color: var(--zhs-n-600); letter-spacing: .3px; }
+.sec-title::before, .sec-title::after { content: ""; flex: 1; height: 1px;
+  background: repeating-linear-gradient(90deg, var(--zhs-line) 0 4px, transparent 4px 8px); }
+.pane > .sec-title:first-child { margin-top: 0; }
 
 /* 首次使用引导卡 */
 .guide { margin: 0 0 var(--zhs-s3); padding: var(--zhs-s3); border-radius: var(--zhs-r-md); background: var(--zhs-pri-bg);
@@ -371,10 +384,10 @@
 
 /* 开关：滑块平滑滑动 + 开态微光晕（点开关不再是瞬移） */
 .sw::after { transition: left .2s cubic-bezier(.4,0,.2,1); }
-.sw.on { box-shadow: 0 0 0 3px rgba(29,158,117,.18); }
+.sw.on { box-shadow: 0 0 0 3px rgba(255,82,119,.16); }
 
 /* 动作按钮：胶囊化 + 悬浮上浮 + 按压下压 + 更立体阴影（更现代、更跟手） */
-.foot button { border-radius: 999px; box-shadow: var(--zhs-sh-sm); transition: transform .12s ease, box-shadow .12s ease, background .2s ease; }
+.foot button { border-radius: var(--zhs-r-sm); box-shadow: var(--zhs-sh-sm); transition: transform .12s ease, box-shadow .12s ease, background .2s ease; }
 .foot button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--zhs-sh-md); }
 .foot button:active:not(:disabled) { transform: translateY(1px) scale(.97); }
 
@@ -817,6 +830,7 @@
       <div class="logs"></div>
     </div>
     <div class="pane" data-pane="cfg">
+      <div class="sec-title">播放与学习</div>
       <div class="row"><label>自动播放</label><button class="sw" data-cfg="autoPlay"></button></div>
       <div class="row"><label>自动下一节</label><button class="sw" data-cfg="autoNext"></button></div>
       <div class="row"><label>跳过已完成</label><button class="sw" data-cfg="skipFinished"></button></div>
@@ -964,7 +978,8 @@
   </div>
   <div class="about">
     <div class="about-head"><span class="retri">ReTri</span><span class="about-sub">智慧树助手 · 永久免费</span></div>
-    <a class="about-link" href="https://github.com/huanweide/zhihuishu-helper" target="_blank" rel="noopener">⭐ 给作者点个 Star 支持一下</a>
+    <a class="about-link" href="https://github.com/huanweide/rui-course-assistant" target="_blank" rel="noopener">⭐ 三平台总仓库 · 给个 Star</a>
+    <a class="about-link" href="https://github.com/huanweide/rui-course-assistant#使用须知" target="_blank" rel="noopener">📖 使用须知（必读）</a>
     <div class="sf-box">
       <div class="sec-title">🔑 还没有 API Key？免费领硅基流动</div>
       <div class="hint">硅基流动是 DeepSeek / 大模型中转站，稳定且价格友好。用下方邀请链接注册，双方都有额度赠送。</div>
@@ -973,6 +988,57 @@
     </div>
   </div>
 </div>`;
+    },
+
+    /**
+     * 悬浮球拖动：按住拖动、松手记住位置；只点不拖则展开面板。
+     * 用位移阈值区分「拖」和「点」，避免拖完误触展开。
+     */
+    _bindMiniDrag(mini) {
+      if (!mini) return;
+      let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+
+      try {
+        const saved = JSON.parse(localStorage.getItem('zhs_mini_pos') || 'null');
+        if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+          mini.style.left = saved.x + 'px';
+          mini.style.top = saved.y + 'px';
+          mini.style.right = 'auto';
+          mini.style.bottom = 'auto';
+        }
+      } catch (e) { /* 忽略 */ }
+
+      mini.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        dragging = true;
+        this._miniDragged = false;
+        const r = mini.getBoundingClientRect();
+        sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+        e.preventDefault();
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) + Math.abs(dy) > 3) this._miniDragged = true;
+        const w = window.innerWidth, h = window.innerHeight;
+        mini.style.left = Math.max(0, Math.min(w - 44, ox + dx)) + 'px';
+        mini.style.top = Math.max(0, Math.min(h - 44, oy + dy)) + 'px';
+        mini.style.right = 'auto';
+        mini.style.bottom = 'auto';
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+        if (!this._miniDragged) return;
+        try {
+          localStorage.setItem('zhs_mini_pos', JSON.stringify({
+            x: parseInt(mini.style.left, 10) || 0,
+            y: parseInt(mini.style.top, 10) || 0,
+          }));
+        } catch (e) { /* 忽略 */ }
+      });
     },
 
     _bind(box) {
@@ -984,8 +1050,11 @@
         $('.mini').style.display = 'flex';
       };
       $('.mini').onclick = () => {
+        if (this._miniDragged) { this._miniDragged = false; return; }
+        $('.mini').style.display = 'none';
         $('.panel').classList.add('show');
       };
+      this._bindMiniDrag($('.mini'));
 
       // 切换 tab
       box.querySelectorAll('.tabs button').forEach((btn) => {
