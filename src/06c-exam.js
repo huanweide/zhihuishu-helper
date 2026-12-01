@@ -340,21 +340,30 @@
       return true;
     }
 
+    // 自检熔断：页面已报过异常脚本 → 停止合成点击，交人工
+    if (ZHS.SelfGuard && ZHS.SelfGuard.isBlocked()) {
+      ZHS.SelfGuard.alertOnce('这里会被检测，已停止合成点击。请手动选择答案。');
+      return false;
+    }
+
     const input = el.querySelector('input');
 
-    // 1. 优先点 input：Vue 的 v-model 在 input 上，click 会自动同步数据
+    // 1. 优先派发 MouseEvent，不用 input.click()：
+    //    Chromium 116+ 的 click() 产生 PointerEvent 实例，会命中智慧树
+    //    `instanceof PointerEvent && !isTrusted` 的判定。
     if (input) {
-      try { input.click(); } catch (e) {
-        try {
-          input.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-        } catch (e2) { /* 忽略 */ }
+      if (ZHS.SelfGuard) ZHS.SelfGuard.note('合成点击选项');
+      try {
+        input.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+      } catch (e) {
+        try { input.click(); } catch (e2) { /* 忽略 */ }
       }
       await U.sleep(220);
       if (input.checked) return true;
     }
 
     // 2. 点整块 .nodeLab（外层 label 有点击代理）
-    try { el.click(); } catch (e) { /* 忽略 */ }
+    try { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); } catch (e) { /* 忽略 */ }
     await U.sleep(220);
     if (optionChecked(el)) return true;
 

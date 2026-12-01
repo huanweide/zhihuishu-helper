@@ -109,6 +109,18 @@
     panelVisible: true,  // 悬浮面板
     guardOverlays: true, // 弹窗守卫
 
+    // 自检熔断（round-59）：页面一旦出现「检测到异常脚本」弹窗，
+    // 本次会话停止一切合成点击，改为前台提示交人工。
+    // 依据：智慧树前端 notTrustScript 的判定条件是
+    //   `arg instanceof PointerEvent && false === arg.isTrusted`
+    // 与其硬碰，不如发现即停手。
+    selfGuard: true,
+
+    // 指针事件派发（默认关）：
+    // `new PointerEvent(...)` 的 isTrusted 恒为 false，直接命中上面那条判定。
+    // 只有确认当前页面不查这一条、且 MouseEvent 确实点不中时，才手动打开。
+    allowPointerEvents: false,
+
     // 全屏适配降级开关：进入全屏后脚本会先把悬浮面板「迁移」进全屏元素内部，
     // 这样全屏看课时面板依然可见。只有迁移失败（极个别播放器不让挂）时，
     // 本开关才起作用。

@@ -202,6 +202,12 @@
 
     /** 兜底（无 clickAndVerify 时）：裸 click */
     _legacyClick(el) {
+      // 自检熔断：页面已报过异常脚本 → 停止合成点击，交人工
+      if (ZHS.SelfGuard && ZHS.SelfGuard.isBlocked()) {
+        ZHS.SelfGuard.alertOnce('这里会被检测，已停止合成点击。请手动点一下目录。');
+        return false;
+      }
+      if (ZHS.SelfGuard) ZHS.SelfGuard.note('合成点击目录');
       try { if (el.scrollIntoView) el.scrollIntoView({ block: 'center' }); } catch (e) {}
       try { el.click(); return true; } catch (e) { return false; }
     },

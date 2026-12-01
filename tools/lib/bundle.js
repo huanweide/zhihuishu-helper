@@ -17,7 +17,7 @@ const PKG = require(path.join(ROOT, 'package.json'));
 function header() {
   const VER = PKG.version;
   return `// ==UserScript==
-// @name         智慧树网课助手
+// @name         Rui · 瑞的网课助手（智慧树）
 // @namespace    https://github.com/huanweide/zhihuishu-helper
 // @version      ${VER}
 // @description  智慧树自动播放 + 断点续播 + AI 自动答题 + 全自动看完收尾

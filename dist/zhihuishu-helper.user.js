@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         智慧树网课助手
+// @name         Rui · 瑞的网课助手（智慧树）
 // @namespace    https://github.com/huanweide/zhihuishu-helper
-// @version      0.6.69
+// @version      0.6.70
 // @description  智慧树自动播放 + 断点续播 + AI 自动答题 + 全自动看完收尾
 // @author       ReTri
 // 带子域与裸域都写上：只写通配子域匹配不到 https://zhihuishu.com/ 本身，
@@ -39,7 +39,7 @@
 
 /* ===== 构建注入 ===== */
 window.__ZHS_BUILD__ = window.__ZHS_BUILD__ || {};
-window.__ZHS_BUILD__.version = "0.6.69";
+window.__ZHS_BUILD__.version = "0.6.70";
 
 /* ===== 00-config.js ===== */
 /**
@@ -152,6 +152,18 @@ window.__ZHS_BUILD__.version = "0.6.69";
     debug: true,         // 控制台详细日志
     panelVisible: true,  // 悬浮面板
     guardOverlays: true, // 弹窗守卫
+
+    // 自检熔断（round-59）：页面一旦出现「检测到异常脚本」弹窗，
+    // 本次会话停止一切合成点击，改为前台提示交人工。
+    // 依据：智慧树前端 notTrustScript 的判定条件是
+    //   `arg instanceof PointerEvent && false === arg.isTrusted`
+    // 与其硬碰，不如发现即停手。
+    selfGuard: true,
+
+    // 指针事件派发（默认关）：
+    // `new PointerEvent(...)` 的 isTrusted 恒为 false，直接命中上面那条判定。
+    // 只有确认当前页面不查这一条、且 MouseEvent 确实点不中时，才手动打开。
+    allowPointerEvents: false,
 
     // 全屏适配降级开关：进入全屏后脚本会先把悬浮面板「迁移」进全屏元素内部，
     // 这样全屏看课时面板依然可见。只有迁移失败（极个别播放器不让挂）时，
@@ -2458,6 +2470,12 @@ window.__ZHS_BUILD__.version = "0.6.69";
 
     /** 兜底（无 clickAndVerify 时）：裸 click */
     _legacyClick(el) {
+      // 自检熔断：页面已报过异常脚本 → 停止合成点击，交人工
+      if (ZHS.SelfGuard && ZHS.SelfGuard.isBlocked()) {
+        ZHS.SelfGuard.alertOnce('这里会被检测，已停止合成点击。请手动点一下目录。');
+        return false;
+      }
+      if (ZHS.SelfGuard) ZHS.SelfGuard.note('合成点击目录');
       try { if (el.scrollIntoView) el.scrollIntoView({ block: 'center' }); } catch (e) {}
       try { el.click(); return true; } catch (e) { return false; }
     },
@@ -5504,11 +5522,11 @@ window.__ZHS_BUILD__.version = "0.6.69";
 
     _html() {
       return `
-<button class="mini" title="智慧树助手">智</button>
+<button class="mini" title="Rui · 瑞的网课助手">瑞</button>
 <div class="panel show">
   <div class="head">
     <span class="status-dot" id="zhs-status-dot"></span>
-    <b>智慧树助手</b>
+    <b>Rui · 瑞的网课助手</b>
     <span class="ver">v${ZHS.version}</span>
     <div class="btns"><button class="fold" title="收起">—</button></div>
   </div>
@@ -7739,21 +7757,30 @@ window.__ZHS_BUILD__.version = "0.6.69";
       return true;
     }
 
+    // 自检熔断：页面已报过异常脚本 → 停止合成点击，交人工
+    if (ZHS.SelfGuard && ZHS.SelfGuard.isBlocked()) {
+      ZHS.SelfGuard.alertOnce('这里会被检测，已停止合成点击。请手动选择答案。');
+      return false;
+    }
+
     const input = el.querySelector('input');
 
-    // 1. 优先点 input：Vue 的 v-model 在 input 上，click 会自动同步数据
+    // 1. 优先派发 MouseEvent，不用 input.click()：
+    //    Chromium 116+ 的 click() 产生 PointerEvent 实例，会命中智慧树
+    //    `instanceof PointerEvent && !isTrusted` 的判定。
     if (input) {
-      try { input.click(); } catch (e) {
-        try {
-          input.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-        } catch (e2) { /* 忽略 */ }
+      if (ZHS.SelfGuard) ZHS.SelfGuard.note('合成点击选项');
+      try {
+        input.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+      } catch (e) {
+        try { input.click(); } catch (e2) { /* 忽略 */ }
       }
       await U.sleep(220);
       if (input.checked) return true;
     }
 
     // 2. 点整块 .nodeLab（外层 label 有点击代理）
-    try { el.click(); } catch (e) { /* 忽略 */ }
+    try { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); } catch (e) { /* 忽略 */ }
     await U.sleep(220);
     if (optionChecked(el)) return true;
 
@@ -11201,9 +11228,22 @@ ${question}${optionText}
     }
     const sleep = (ms) => U.sleep(ms);
 
-    // round-39 主路径（ocsjs 原厂做法）：对选项本体**单次原生 click** —— 真机验证过即可选中，
-    // 绝不连点（早期 20 连发式过度点击反而把已选中的点乱/误触）。SVG 自检通过即收手。
-    try { el.click(); } catch (e) { /* 忽略 */ }
+    // 自检熔断：页面已出现过「检测到异常脚本」→ 不再合成任何点击，交人工
+    if (ZHS.SelfGuard && ZHS.SelfGuard.isBlocked()) {
+      ZHS.SelfGuard.alertOnce('这里会被检测，已停止合成点击。请手动选一下选项。');
+      return false;
+    }
+    if (ZHS.SelfGuard) ZHS.SelfGuard.note('合成点击选项');
+
+    // 主路径：派发 MouseEvent，不用 el.click()。
+    // 原因：Chromium 116+ 的 el.click() 产生的 click 是 PointerEvent 实例，
+    // 恰好满足智慧树 notTrustScript 的 `instanceof PointerEvent && !isTrusted`，
+    // 一点就弹「检测到异常脚本」。MouseEvent 同样能触发 Vue/React 的 click 监听。
+    // 绝不连点（早期 20 连发式过度点击反而把已选中的点乱/误触）。
+    try {
+      if (U.realClick) U.realClick(el);
+      else el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+    } catch (e) { /* 忽略 */ }
     await sleep(300);
     if (isChecked(el)) return true;
 
@@ -11247,19 +11287,24 @@ ${question}${optionText}
       }
     } catch (e) { /* 忽略 */ }
 
-    // (b) 指针事件：现代框架（含部分 AI 部件）监听 pointerdown/pointerup 而非 mouse 事件
-    try {
-      const r = el.getBoundingClientRect();
-      const base = { bubbles: true, cancelable: true, view: window, composed: true, pointerType: 'mouse', isPrimary: true, button: 0, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 };
-      if (window.PointerEvent) {
-        el.dispatchEvent(new PointerEvent('pointerover', base));
-        el.dispatchEvent(new PointerEvent('pointerdown', Object.assign({}, base, { buttons: 1 })));
-        el.dispatchEvent(new PointerEvent('pointerup', Object.assign({}, base, { buttons: 0 })));
-        el.dispatchEvent(new PointerEvent('click', base));
-        await sleep(200);
-        if (isChecked(el)) return true;
-      }
-    } catch (e) { /* 忽略 */ }
+    // (b) 指针事件：默认关闭。`new PointerEvent(...)` 的 isTrusted 恒为 false，
+    // 直接命中智慧树 notTrustScript 的 `instanceof PointerEvent && !isTrusted`。
+    // 只有配置里显式打开 allowPointerEvents 才走这条（页面不查该规则时可用）。
+    if (ZHS.config && ZHS.config.allowPointerEvents === true &&
+        !(ZHS.SelfGuard && ZHS.SelfGuard.isBlocked())) {
+      try {
+        const r = el.getBoundingClientRect();
+        const base = { bubbles: true, cancelable: true, view: window, composed: true, pointerType: 'mouse', isPrimary: true, button: 0, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 };
+        if (window.PointerEvent) {
+          el.dispatchEvent(new PointerEvent('pointerover', base));
+          el.dispatchEvent(new PointerEvent('pointerdown', Object.assign({}, base, { buttons: 1 })));
+          el.dispatchEvent(new PointerEvent('pointerup', Object.assign({}, base, { buttons: 0 })));
+          el.dispatchEvent(new PointerEvent('click', base));
+          await sleep(200);
+          if (isChecked(el)) return true;
+        }
+      } catch (e) { /* 忽略 */ }
+    }
 
     // (c) 聚焦 + 键盘：radio 组常用 空格/回车/方向键 切换选中
     try {
@@ -11281,7 +11326,7 @@ ${question}${optionText}
         input.checked = true;
         input.dispatchEvent(new Event('change', { bubbles: true }));
         input.dispatchEvent(new Event('input', { bubbles: true }));
-        try { if (input.click) input.click(); } catch (e) { /* 忽略 */ }
+        try { if (input.click) input.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); } catch (e) { /* 忽略 */ }
         await sleep(150);
         if (input.checked || isChecked(el)) return true;
       } catch (e) { /* 忽略 */ }
@@ -12588,6 +12633,203 @@ ${question}${optionText}
   };
 
   ZHS.Presence = Presence;
+})();
+
+/* ===== 16-selfguard.js ===== */
+/**
+ * 自检熔断层（round-59）
+ *
+ * 设计原则：不硬碰检测，而是「发现即停手 + 前台说清楚」。
+ * 用户原话：「监测到脚本内其实内置了触发机制，如果脚本触发的话就会被提醒，
+ * 那我们就直接在前台提示『不要点这里，因为会被检测』。」
+ *
+ * 三条链路：
+ *   ① 监听：页面出现「检测到异常脚本」文案 → 立即熔断，本次会话不再合成点击
+ *   ② 提示：危险动作超频时，用面板或页面 toast 明确告知用户
+ *   ③ 探测：初始化时扫一遍内联脚本，看页面是否带 notTrustScript 特征
+ *
+ * 为什么不做自动绕过：智慧树判定是 `arg instanceof PointerEvent && !arg.isTrusted`，
+ * 换事件类型即可绕；但平台随时可加规则，停手交人的成本远低于被封。
+ */
+(function () {
+  'use strict';
+  const ZHS = window.ZHS;
+  if (!ZHS) return;
+  // 重入守卫：SPA 二次注入时直接退出，避免监听器叠加
+  if (ZHS.__mod16_selfguard) return;
+  ZHS.__mod16_selfguard = true;
+
+  const DETECT_PAT = /检测到异常脚本|请关闭插件|异常脚本/;
+  const ACTION_WARN_AT = 3;      // 同类危险动作第几次开始提示
+  const FULL_SCAN_MS = 8000;     // 全量兜底扫描间隔
+
+  let blocked = false;
+  let blockedAt = 0;
+  let lastAlertAt = 0;
+  let riskKnown = false;
+  let riskChecked = false;
+  const counts = Object.create(null);
+  let scanning = false;
+
+  function enabled() {
+    return !ZHS.config || ZHS.config.selfGuard !== false;
+  }
+
+  /** 页面 toast：面板不可用时的前台提示 */
+  function toast(msg, type) {
+    try {
+      const id = '__zhs_selfguard_toast';
+      let el = document.getElementById(id);
+      if (!el) {
+        el = document.createElement('div');
+        el.id = id;
+        el.style.cssText =
+          'position:fixed;top:16px;left:50%;transform:translateX(-50%);' +
+          'max-width:80vw;padding:10px 16px;border-radius:8px;z-index:2147483000;' +
+          'font:13px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;' +
+          'box-shadow:0 6px 20px rgba(0,0,0,.14);pointer-events:none;';
+        document.body.appendChild(el);
+      }
+      const warn = type !== 'info';
+      el.style.background = warn ? '#fff3cd' : '#e8f4ff';
+      el.style.color = warn ? '#7a5b00' : '#0b4a7a';
+      el.style.border = '1px solid ' + (warn ? '#ffe08a' : '#b6dcff');
+      el.textContent = msg;
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { try { el.remove(); } catch (e) {} }, 9000);
+    } catch (e) { /* 忽略 */ }
+  }
+
+  /** 前台提示（节流）。面板可用走面板，否则走 toast */
+  function alertOnce(msg, gapMs) {
+    const now = Date.now();
+    if (now - lastAlertAt < (gapMs == null ? 15000 : gapMs)) return;
+    lastAlertAt = now;
+    try {
+      if (ZHS.panel && typeof ZHS.panel.alert === 'function') {
+        ZHS.panel.alert(msg, 'warn', 7000);
+      } else {
+        toast(msg, 'warn');
+      }
+    } catch (e) { /* 忽略 */ }
+    if (ZHS.Log) ZHS.Log.warn('[自检] ' + msg);
+  }
+
+  /** 熔断：本次会话不再合成点击 */
+  function trip(source) {
+    if (blocked) return;
+    blocked = true;
+    blockedAt = Date.now();
+    if (ZHS.Log) ZHS.Log.warn('[自检] 触发熔断：' + source);
+    alertOnce('检测到平台反脚本校验，已停止合成点击。剩下的请手动完成。', 0);
+  }
+
+  function textLooksDetected(t) {
+    return !!t && t.length < 4000 && DETECT_PAT.test(t);
+  }
+
+  /** 扫一遍新增节点，命中检测文案就熔断 */
+  function scanAdded(nodes) {
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (!n || n.nodeType !== 1) continue;
+      try {
+        if (textLooksDetected(n.textContent)) { trip('新增节点含检测文案'); return; }
+      } catch (e) { /* 忽略 */ }
+    }
+  }
+
+  /** 全量兜底扫描 */
+  function fullScan() {
+    if (blocked || scanning) return;
+    scanning = true;
+    try {
+      const body = document.body;
+      if (body && textLooksDetected(body.innerText)) trip('页面全文扫描命中');
+    } catch (e) { /* 忽略 */ }
+    scanning = false;
+  }
+
+  /**
+   * 探测页面是否带反脚本特征：扫内联 <script> 文本里有没有 notTrustScript。
+   * 只做一次，结果缓存。仅用于提示，不改变行为。
+   */
+  function probePage() {
+    if (riskChecked) return riskKnown;
+    riskChecked = true;
+    try {
+      const scripts = document.querySelectorAll('script:not([src])');
+      for (let i = 0; i < scripts.length; i++) {
+        const t = scripts[i].textContent;
+        if (t && (t.indexOf('notTrustScript') !== -1 || t.indexOf('checkoutNotTrustScript') !== -1)) {
+          riskKnown = true;
+          break;
+        }
+      }
+    } catch (e) { /* 忽略 */ }
+    if (riskKnown) {
+      if (ZHS.Log) ZHS.Log.warn('[自检] 当前页面前端含 notTrustScript 特征：合成点击会被判定');
+      alertOnce('当前页面带反脚本校验，合成点击可能被判定。脚本会尽量走无点击路径。', 0);
+    }
+    return riskKnown;
+  }
+
+  /**
+   * 记录一次危险动作。同一类动作超过阈值时前台提示一次。
+   * @param {string} action 动作名，如 '合成点击选项' / '合成点击目录'
+   */
+  function note(action) {
+    if (!enabled()) return;
+    counts[action] = (counts[action] || 0) + 1;
+    if (counts[action] === ACTION_WARN_AT) {
+      alertOnce(
+        '已连续' + ACTION_WARN_AT + '次「' + action + '」。若页面出现异常脚本提示，请立即停止脚本并手动操作。',
+        0
+      );
+    }
+  }
+
+  function watch() {
+    if (!enabled()) return;
+    try {
+      const ob = new MutationObserver((records) => {
+        for (let i = 0; i < records.length; i++) {
+          const added = records[i].addedNodes;
+          if (added && added.length) scanAdded(added);
+        }
+      });
+      ob.observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) { /* 忽略 */ }
+    setInterval(fullScan, FULL_SCAN_MS);
+    // 页面初始就带着检测弹窗的情况（刷新回来 / 脚本晚注入）
+    setTimeout(fullScan, 1200);
+    setTimeout(probePage, 2500);
+  }
+
+  ZHS.SelfGuard = {
+    isBlocked: () => blocked,
+    blockedAt: () => blockedAt,
+    riskKnown: () => riskKnown,
+    trip,
+    note,
+    alertOnce,
+    toast,
+    probePage,
+    reset() { blocked = false; blockedAt = 0; countsReset(); },
+    snapshot() {
+      return {
+        blocked,
+        riskKnown,
+        counts: Object.assign({}, counts),
+      };
+    },
+  };
+
+  function countsReset() {
+    for (const k in counts) delete counts[k];
+  }
+
+  watch();
 })();
 
 })();

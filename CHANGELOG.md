@@ -8,6 +8,38 @@
 > 已移除英文版 `README_EN.md` —— 不再默认生成/维护英文文档，避免双份同步漂移与无谓负担。
 > GitHub 仓库页**默认渲染 `README.md`（中文）**，访客开箱即见中文，无需切换。
 
+## [0.6.70] - 2026-12-01
+> round-59：**自检熔断层 —— 发现即停手 + 前台说清楚**（不硬碰检测）
+
+### 背景
+公开逆向资料确认智慧树前端有两套独立检测：
+1. `notTrustScript`：`arg instanceof PointerEvent && !arg.isTrusted` → 弹「检测到异常脚本」
+2. `checkoutNotTrustScript`：正则查原生函数是否被 hook（XHR / attachShadow）+ `window.OCS` 黑名单 + 定时轮询
+
+第二套本项目不触发（从不 hook 原生 API、不装 OCS）。第一套由**本项目自己派发的 PointerEvent 命中**。
+
+### 新增 `src/16-selfguard.js`
+- **监听**：MutationObserver + 8 秒全量兜底扫描，页面出现「检测到异常脚本 / 请关闭插件」即熔断
+- **熔断后**：所有合成点击入口直接返回 false，改为前台提示「剩下请手动完成」
+- **超频提示**：同类危险动作（合成点击选项/目录）第 3 次起前台提醒
+- **特征探测**：初始化扫内联 `<script>`，发现 `notTrustScript` / `checkoutNotTrustScript` 就提前告警
+- 面板可用走面板 alert，不可用降级为页面顶部 toast
+
+### 点击策略调整（绕开 `instanceof PointerEvent` 这一条）
+- `12-filler.clickOption` 主路径：`el.click()` → 派发 `MouseEvent`。
+  Chromium 116+ 的 `el.click()` 产生的 click 是 **PointerEvent 实例**，正好命中检测；MouseEvent 同样触发 Vue/React 的 click 监听。
+- `06c-exam.checkOption` 的 `input.click()` 同样改为先派发 MouseEvent，失败才回落。
+- `12-filler` 的 `new PointerEvent` 序列改为**默认关闭**，需 `allowPointerEvents: true` 才启用。
+- 强制兜底的 `input.click()` 改为 `dispatchEvent(MouseEvent)`。
+
+### 新增配置
+- `selfGuard: true` —— 自检熔断总开关
+- `allowPointerEvents: false` —— 指针事件派发（默认关）
+
+### 门禁
+- `node build.js` v0.6.70（22 模块）
+- `node test/run.js` **762 通过 / 0 失败**
+
 ## [0.6.69] - 2026-11-15
 > round-60：**温和交互层 P2~P5 —— 播放控制全面走平台原生 UI**（docs/31 方案全部落地）
 

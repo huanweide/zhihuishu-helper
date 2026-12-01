@@ -758,11 +758,11 @@
 
     _html() {
       return `
-<button class="mini" title="智慧树助手">智</button>
+<button class="mini" title="Rui · 瑞的网课助手">瑞</button>
 <div class="panel show">
   <div class="head">
     <span class="status-dot" id="zhs-status-dot"></span>
-    <b>智慧树助手</b>
+    <b>Rui · 瑞的网课助手</b>
     <span class="ver">v${ZHS.version}</span>
     <div class="btns"><button class="fold" title="收起">—</button></div>
   </div>

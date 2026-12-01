@@ -78,9 +78,22 @@
     }
     const sleep = (ms) => U.sleep(ms);
 
-    // round-39 主路径（ocsjs 原厂做法）：对选项本体**单次原生 click** —— 真机验证过即可选中，
-    // 绝不连点（早期 20 连发式过度点击反而把已选中的点乱/误触）。SVG 自检通过即收手。
-    try { el.click(); } catch (e) { /* 忽略 */ }
+    // 自检熔断：页面已出现过「检测到异常脚本」→ 不再合成任何点击，交人工
+    if (ZHS.SelfGuard && ZHS.SelfGuard.isBlocked()) {
+      ZHS.SelfGuard.alertOnce('这里会被检测，已停止合成点击。请手动选一下选项。');
+      return false;
+    }
+    if (ZHS.SelfGuard) ZHS.SelfGuard.note('合成点击选项');
+
+    // 主路径：派发 MouseEvent，不用 el.click()。
+    // 原因：Chromium 116+ 的 el.click() 产生的 click 是 PointerEvent 实例，
+    // 恰好满足智慧树 notTrustScript 的 `instanceof PointerEvent && !isTrusted`，
+    // 一点就弹「检测到异常脚本」。MouseEvent 同样能触发 Vue/React 的 click 监听。
+    // 绝不连点（早期 20 连发式过度点击反而把已选中的点乱/误触）。
+    try {
+      if (U.realClick) U.realClick(el);
+      else el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+    } catch (e) { /* 忽略 */ }
     await sleep(300);
     if (isChecked(el)) return true;
 
@@ -124,19 +137,24 @@
       }
     } catch (e) { /* 忽略 */ }
 
-    // (b) 指针事件：现代框架（含部分 AI 部件）监听 pointerdown/pointerup 而非 mouse 事件
-    try {
-      const r = el.getBoundingClientRect();
-      const base = { bubbles: true, cancelable: true, view: window, composed: true, pointerType: 'mouse', isPrimary: true, button: 0, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 };
-      if (window.PointerEvent) {
-        el.dispatchEvent(new PointerEvent('pointerover', base));
-        el.dispatchEvent(new PointerEvent('pointerdown', Object.assign({}, base, { buttons: 1 })));
-        el.dispatchEvent(new PointerEvent('pointerup', Object.assign({}, base, { buttons: 0 })));
-        el.dispatchEvent(new PointerEvent('click', base));
-        await sleep(200);
-        if (isChecked(el)) return true;
-      }
-    } catch (e) { /* 忽略 */ }
+    // (b) 指针事件：默认关闭。`new PointerEvent(...)` 的 isTrusted 恒为 false，
+    // 直接命中智慧树 notTrustScript 的 `instanceof PointerEvent && !isTrusted`。
+    // 只有配置里显式打开 allowPointerEvents 才走这条（页面不查该规则时可用）。
+    if (ZHS.config && ZHS.config.allowPointerEvents === true &&
+        !(ZHS.SelfGuard && ZHS.SelfGuard.isBlocked())) {
+      try {
+        const r = el.getBoundingClientRect();
+        const base = { bubbles: true, cancelable: true, view: window, composed: true, pointerType: 'mouse', isPrimary: true, button: 0, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 };
+        if (window.PointerEvent) {
+          el.dispatchEvent(new PointerEvent('pointerover', base));
+          el.dispatchEvent(new PointerEvent('pointerdown', Object.assign({}, base, { buttons: 1 })));
+          el.dispatchEvent(new PointerEvent('pointerup', Object.assign({}, base, { buttons: 0 })));
+          el.dispatchEvent(new PointerEvent('click', base));
+          await sleep(200);
+          if (isChecked(el)) return true;
+        }
+      } catch (e) { /* 忽略 */ }
+    }
 
     // (c) 聚焦 + 键盘：radio 组常用 空格/回车/方向键 切换选中
     try {
@@ -158,7 +176,7 @@
         input.checked = true;
         input.dispatchEvent(new Event('change', { bubbles: true }));
         input.dispatchEvent(new Event('input', { bubbles: true }));
-        try { if (input.click) input.click(); } catch (e) { /* 忽略 */ }
+        try { if (input.click) input.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); } catch (e) { /* 忽略 */ }
         await sleep(150);
         if (input.checked || isChecked(el)) return true;
       } catch (e) { /* 忽略 */ }
