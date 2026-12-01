@@ -17,10 +17,35 @@
 
 一个专精智慧树 / 知到的 Tampermonkey 油猴脚本：把「学到哪、答什么、下一节是谁」这三件事替你记住并做完。全程跑在你自己的浏览器里，账号不经过任何第三方服务器。
 
+> 本脚本是 **Rui · 瑞的网课助手** 系列的智慧树版本。三平台统一系统见 [rui-course-assistant](https://github.com/huanweide/rui-course-assistant)。
+
 <p align="center">
   <img src="docs/screenshots/panel.png" alt="智慧树助手控制面板（真实课程页面）" width="720">
 </p>
 <p align="center"><sub>真实课程页面上的悬浮面板：状态 / 日志 / 设置，启动即托管</sub></p>
+
+---
+
+## 🆕 v0.6.70：自检熔断
+
+智慧树前端有两套独立检测，其中一套的判定条件是：
+
+```js
+arg instanceof PointerEvent && false === arg.isTrusted
+```
+
+只要脚本派发的点击是 `PointerEvent` 且 `isTrusted=false`，就会弹「检测到异常脚本」并把整门课踢掉。
+
+**这一版做的事：**
+
+| 改动 | 说明 |
+|---|---|
+| 停止自伤 | 移除项目里主动派发 `PointerEvent` 的代码，主路径改用 `MouseEvent` |
+| 自检熔断 | 页面出现「检测到异常脚本」→ 立即停止全部合成点击，前台提示交人工 |
+| 超频提醒 | 同类危险动作第 3 次起前台告警 |
+| 特征探测 | 初始扫描内联脚本，发现 `notTrustScript` 就提前提示 |
+
+**设计原则：不硬碰检测。** 发现即停手，把剩下的交给手动——被封的代价远大于少刷几节。
 
 ---
 
