@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        rei · 网课助手（智慧树 / 全平台）
-// @version     2.1.1
+// @version     2.1.2
 // @description 一个文件覆盖超星学习通 / 智慧树 / 知到 / 雨课堂 / 中国大学MOOC / 职教云 / 智慧职教 等 30+ 站点：自动看课、自动答题、断点续播、倍速静音。内置打印/存 PDF。
 // @author      huanweide（内核源自木金 4.16.3，MIT）
 // @match      				*://*.zhihuishu.com/*
@@ -49,13 +49,13 @@
 // @grant      				GM_addValueChangeListener
 // @grant      				GM_removeValueChangeListener
 // @run-at     				document-start
-// @namespace   https://github.com/huanweide/rei-course-assistant
-// @homepage    https://github.com/huanweide/rei-course-assistant
-// @source      https://github.com/huanweide/rei-course-assistant
+// @namespace   https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper
+// @homepage    https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper
+// @source      https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper
 // @grant        GM_addStyle
 // @match        *://chaoxing.com/*
-// @updateURL   https://cdn.jsdelivr.net/gh/huanweide/rei-course-assistant@master/dist/rei-course-assistant.user.js
-// @downloadURL https://cdn.jsdelivr.net/gh/huanweide/rei-course-assistant@master/dist/rei-course-assistant.user.js
+// @updateURL   https://cdn.jsdelivr.net/gh/huanweide/zhihuishu-yuketang-xuexitong-helper@master/dist/rei-course-assistant.user.js
+// @downloadURL https://cdn.jsdelivr.net/gh/huanweide/zhihuishu-yuketang-xuexitong-helper@master/dist/rei-course-assistant.user.js
 // @connect         ocsjs.com
 // @connect         localhost
 // @connect         127.0.0.1
@@ -7213,7 +7213,7 @@ ${content}</tr>
               [
                 lib.h("span", [
                   "如果您使用",
-                  lib.h("a", { href: "https://github.com/huanweide/rei-course-assistant", target: "_blank" }, "GitHub"),
+                  lib.h("a", { href: "https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper", target: "_blank" }, "GitHub"),
                   "启动浏览器，并使用此脚本，"
                 ]),
                 "我们会同步软件中的配置到此脚本上，方便多个浏览器的管理。",
@@ -7417,7 +7417,7 @@ ${content}</tr>
         methods() {
           return {
             getLastVersion: async () => {
-              return { "last-version": "2.1.1" };
+              return { "last-version": "2.1.2" };
             }
           };
         },
@@ -8503,7 +8503,7 @@ ${content}</tr>
                     [
                       lib.h("div", { style: { fontSize: "16px", marginBottom: "8px" } }, [
                         lib.h("b", "题库配置填写教程👉："),
-                        lib.h("a", { href: "https://github.com/huanweide/rei-course-assistant/" }, "https://github.com/huanweide/rei-course-assistant/")
+                        lib.h("a", { href: "https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/" }, "https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/")
                       ])
                     ],
                     [
@@ -8710,7 +8710,7 @@ ${content}</tr>
                                         lib.h(
                                           "a",
                                           {
-                                            href: "https://github.com/huanweide/rei-course-assistant/"
+                                            href: "https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/"
                                           },
                                           "全域名通用版本"
                                         ),
@@ -8992,7 +8992,7 @@ ${content}</tr>
                 className: "base-style-button ",
                 style: { display: "none" },
                 onclick() {
-                  window.open("https://github.com/huanweide/rei-course-assistant/", "_blank");
+                  window.open("https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/", "_blank");
                 }
               },
               "📖连接失败如何解决？"
@@ -9871,13 +9871,13 @@ ${content}</tr>
       });
     };
     const gotoHome = lib.h("button", { className: "base-style-button-secondary" }, "📖 使用须知");
-    gotoHome.onclick = () => window.open("https://github.com/huanweide/rei-course-assistant/", "_blank");
+    gotoHome.onclick = () => window.open("https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/", "_blank");
     const contactUs = lib.h("button", { className: "base-style-button-secondary" }, "🐙 GitHub");
-    contactUs.onclick = () => window.open("https://github.com/huanweide/rei-course-assistant/", "_blank");
+    contactUs.onclick = () => window.open("https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/", "_blank");
     const changeLog = lib.h("button", { className: "base-style-button-secondary" }, "📄更新日志");
     changeLog.onclick = () => CommonProject.scripts.apps.methods.showChangelog();
     const closeGuide = lib.h("button", { className: "base-style-button-secondary" }, "📄如何关闭脚本？");
-    closeGuide.onclick = () => window.open("https://github.com/huanweide/rei-course-assistant/", "_blank");
+    closeGuide.onclick = () => window.open("https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/", "_blank");
     const cardStyle = {
       border: "1px solid #eee",
       borderRadius: "4px",
@@ -9921,10 +9921,10 @@ ${content}</tr>
       let href = "#";
       if (err == null ? void 0 : err.includes("is not valid JSON")) {
         err = "题库返回数据错误";
-        href = "https://github.com/huanweide/rei-course-assistant/";
+        href = "https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/";
       } else if (err == null ? void 0 : err.includes("题库连接失败")) {
         err = "题库连接失败";
-        href = "https://github.com/huanweide/rei-course-assistant/";
+        href = "https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/";
       }
       info = lib.h("div", { className: "result-info error" }, [
         "❌ " + err,
@@ -9987,7 +9987,7 @@ ${content}</tr>
   }
   const $playwright = {
     showError: () => {
-      const href = "https://github.com/huanweide/rei-course-assistant/";
+      const href = "https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/";
       const errorEl = lib.h("div", [
         "当前页面需要下载桌面端，并在桌面端中新建浏览器，在新建的浏览器中才能进行正常刷课，点击链接查看详情 => ",
         lib.h("a", { href, target: "_blank" }, href)
@@ -21297,11 +21297,11 @@ if (
 ) {
   const open = confirm(
     `网课脚本不支持当前的脚本管理器（${GM_info.scriptHandler}）。` +
-    '请前往 https://github.com/huanweide/rei-course-assistant/ 下载指定的脚本管理器，例如 “Scriptcat 脚本猫” 或者 “Tampermonkey 油猴”'
+    '请前往 https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/ 下载指定的脚本管理器，例如 “Scriptcat 脚本猫” 或者 “Tampermonkey 油猴”'
   );
 
   if (open) {
-    window.location.href = 'https://github.com/huanweide/rei-course-assistant/';
+    window.location.href = 'https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/';
   }
   return;
 }
@@ -21324,7 +21324,7 @@ const infos = GM_info;
       defaultPanelName: CommonProject.scripts.guide.namespace,
       title: `OCS-${infos.script.version}`
     },
-    updatePage: 'https://github.com/huanweide/rei-course-assistant/'
+    updatePage: 'https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/'
   });
 })();
 
@@ -21376,7 +21376,7 @@ const infos = GM_info;
     TRANSITION_CD_MS: 1000,
     TASK_TOAST_MS: 2000,
     TOAST_DURATION_MS: 2000,
-    UPDATE_URL: 'https://github.com/huanweide/rei-course-assistant/mujin-course-queue.user.js',
+    UPDATE_URL: 'https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/mujin-course-queue.user.js',
     UPDATE_CHECK_MS: 86400000,
     UPDATE_SNOOZE_MS: 86400000,
     UPDATE_TIMEOUT: 8000,
@@ -25081,7 +25081,7 @@ const infos = GM_info;
       if (helpBtn) helpBtn.addEventListener('click', e => {
         e.preventDefault();
         e.stopPropagation();
-        const opened = window.open('https://github.com/huanweide/rei-course-assistant/', '_blank', 'noopener,noreferrer');
+        const opened = window.open('https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/', '_blank', 'noopener,noreferrer');
         if (opened) {
           try { opened.opener = null; } catch (_) { /* ignore */ }
         }

@@ -15,12 +15,12 @@
 1. 浏览器装 [Tampermonkey](https://www.tampermonkey.net/)（Chrome / Edge / Firefox 都行）
 2. 点下面的链接 → Tampermonkey 弹出安装页 → 点「安装」
 
-**https://cdn.jsdelivr.net/gh/huanweide/rei-course-assistant@main/dist/rei-course-assistant.user.js**
+**https://cdn.jsdelivr.net/gh/huanweide/zhihuishu-yuketang-xuexitong-helper@main/dist/rei-course-assistant.user.js**
 
 > 装之前先把旧版（木金网课助手、旧的 Rui / 智慧树助手）在 Tampermonkey 里全部删掉。
 > 两个脚本同时存在会抢页面 DOM，表现就是「点了没反应」。
 
-打不开直链就去 [Releases](https://github.com/huanweide/rei-course-assistant/releases) 下载同名文件，直接拖进浏览器。
+打不开直链就去 [Releases](https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/releases) 下载同名文件，直接拖进浏览器。
 
 ---
 
@@ -84,5 +84,5 @@
 
 ## 反馈
 
-- Bug / 功能建议：[GitHub Issues](https://github.com/huanweide/rei-course-assistant/issues)
+- Bug / 功能建议：[GitHub Issues](https://github.com/huanweide/zhihuishu-yuketang-xuexitong-helper/issues)
 - 更新记录：[CHANGELOG.md](CHANGELOG.md)
