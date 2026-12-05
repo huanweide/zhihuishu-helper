@@ -56,6 +56,7 @@ node_modules/
 dist/*
 # 放行油猴脚本本体，供 @updateURL 自动更新命中（其余构建产物仍忽略）
 !dist/zhihuishu-helper.user.js
+!dist/rei-course-assistant.user.js
 # 实地调试截图：可能含登录态/个人隐私，一律不入仓
 live-shots/
 build/
