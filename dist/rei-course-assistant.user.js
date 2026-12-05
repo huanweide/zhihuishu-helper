@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        rei · 网课助手（智慧树 / 全平台）
-// @version     2.1.2
+// @version     2.1.3
 // @description 一个文件覆盖超星学习通 / 智慧树 / 知到 / 雨课堂 / 中国大学MOOC / 职教云 / 智慧职教 等 30+ 站点：自动看课、自动答题、断点续播、倍速静音。内置打印/存 PDF。
 // @author      huanweide（内核源自木金 4.16.3，MIT）
 // @match      				*://*.zhihuishu.com/*
@@ -7417,7 +7417,7 @@ ${content}</tr>
         methods() {
           return {
             getLastVersion: async () => {
-              return { "last-version": "2.1.2" };
+              return { "last-version": "2.1.3" };
             }
           };
         },
@@ -25883,6 +25883,75 @@ const infos = GM_info;
     runMain();
   }
 
+})();
+
+
+/* ================= rei 附加模块：双面板合并 =================
+ * 原版会同时显示「OCS 设置面板」和「任务队列面板」两个大窗口，视觉冗余。
+ * 这里做两件事，都是调用原脚本公开的方法，不改它内部状态：
+ *   1. 进入页面后把 OCS 设置面板收成标题条（minimize）
+ *   2. 在队列面板标题栏加「设置」按钮，点一下展开 / 收起 OCS 面板（normal / minimize）
+ */
+(function () {
+  'use strict';
+  if (window.__reiMergeUI) return;
+  window.__reiMergeUI = true;
+
+  function getApi() {
+    try {
+      var ocs = window.OCS;
+      return ocs && ocs.CommonProject && ocs.CommonProject.scripts &&
+        ocs.CommonProject.scripts.render && ocs.CommonProject.scripts.render.methods;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // 1) 默认收起 OCS 设置面板，只留标题条
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries++;
+    var api = getApi();
+    if (api && typeof api.minimize === 'function') {
+      api.minimize();
+      clearInterval(timer);
+      return;
+    }
+    if (tries > 20) clearInterval(timer);
+  }, 1000);
+
+  // 2) 队列面板加「设置」按钮
+  function addSettingsBtn() {
+    var actions = document.querySelector('.mjn3-panel .mjn3-header-actions');
+    if (!actions || actions.querySelector('#rei-settings-btn')) return;
+
+    var btn = document.createElement('button');
+    btn.id = 'rei-settings-btn';
+    btn.className = 'mjn3-home-btn';
+    btn.textContent = '设置';
+    btn.title = '展开 / 收起设置面板';
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var api = getApi();
+      if (!api) return;
+      // 用本地标记记录当前态，避免依赖读不到的内部状态
+      var collapsed = btn.dataset.collapsed !== '0';
+      if (collapsed && typeof api.normal === 'function') {
+        api.normal();
+        btn.dataset.collapsed = '0';
+        btn.textContent = '收起设置';
+      } else if (typeof api.minimize === 'function') {
+        api.minimize();
+        btn.dataset.collapsed = '1';
+        btn.textContent = '设置';
+      }
+    });
+
+    actions.insertBefore(btn, actions.firstChild);
+  }
+
+  setInterval(addSettingsBtn, 1500);
+  addSettingsBtn();
 })();
 
 
