@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        rei · 网课助手（智慧树 / 全平台）
-// @version     2.0.0
+// @version     2.1.0
 // @description 一个文件覆盖超星学习通 / 智慧树 / 知到 / 雨课堂 / 中国大学MOOC / 职教云 / 智慧职教 等 30+ 站点：自动看课、自动答题、断点续播、倍速静音。内置打印/存 PDF。
 // @author      huanweide（内核源自木金 4.16.3，MIT）
 // @match      				*://*.zhihuishu.com/*
@@ -7417,7 +7417,7 @@ ${content}</tr>
         methods() {
           return {
             getLastVersion: async () => {
-              return { "last-version": "2.0.0" };
+              return { "last-version": "2.1.0" };
             }
           };
         },
@@ -25883,6 +25883,48 @@ const infos = GM_info;
     runMain();
   }
 
+})();
+
+
+/* ================= rei 附加模块：平台异常自检 =================
+ * 独立 IIFE，只监听页面文案，不拦截、不修改任何业务逻辑。
+ * 命中平台风控提示时给出明确告知，避免用户在不知情下继续操作。
+ */
+(function () {
+  'use strict';
+  if (window.__reiSelfGuard) return;
+  window.__reiSelfGuard = true;
+
+  var PAT = /检测到异常脚本|请关闭插件|检测到作弊|异常脚本|禁止使用脚本/;
+  var notified = false;
+
+  function check() {
+    if (notified) return;
+    var t = document.body ? document.body.innerText : '';
+    if (!t || t.length > 300000) return;
+    if (!PAT.test(t)) return;
+
+    notified = true;
+    var tip = document.createElement('div');
+    tip.id = 'rei-selfguard-tip';
+    tip.innerHTML =
+      '<b>检测到平台异常提示</b><br>' +
+      '可能触发了风控检查。建议立即停止自动操作，手动完成剩余内容；' +
+      '如页面已被限制，刷新后重新进入。';
+    tip.style.cssText = [
+      'position:fixed', 'left:50%', 'top:20px', 'transform:translateX(-50%)',
+      'z-index:2147483647', 'max-width:420px', 'padding:14px 18px',
+      'border-radius:10px', 'background:#FDF2F2', 'border:1px solid #C0392B',
+      'color:#7a2a22',
+      'font:13px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif',
+      'box-shadow:0 8px 24px rgba(0,0,0,.18)'
+    ].join(';');
+    document.documentElement.appendChild(tip);
+    setTimeout(function () { tip.remove(); }, 15000);
+    console.warn('[rei 助手] 检测到平台异常提示，建议停止自动操作');
+  }
+
+  setInterval(check, 3000);
 })();
 
 
